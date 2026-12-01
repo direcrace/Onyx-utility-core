@@ -31,6 +31,16 @@ export function createTtlCache({ ttlMs = 5 * 60 * 1000, max = 50 } = {}) {
       return entry.value;
     },
 
+    has(key) {
+      const entry = store.get(key);
+      if (!entry) return false;
+      if (entry.expiresAt <= Date.now()) {
+        store.delete(key);
+        return false;
+      }
+      return true;
+    },
+
     set(key, value) {
       evictExpired();
       store.delete(key);
@@ -42,7 +52,15 @@ export function createTtlCache({ ttlMs = 5 * 60 * 1000, max = 50 } = {}) {
       store.delete(key);
     },
 
+    del(key) {
+      store.delete(key);
+    },
+
     clear() {
+      store.clear();
+    },
+
+    flushAll() {
       store.clear();
     },
 
@@ -58,6 +76,21 @@ export const groupCache = createTtlCache({
 });
 
 export const msgCache = createTtlCache({
-  ttlMs: 5 * 60 * 1000,
-  max: 100,
+  ttlMs: 30 * 60 * 1000,
+  max: 300,
 });
+
+export const botSentMsgCache = createTtlCache({
+  ttlMs: 10 * 60 * 1000,
+  max: 500,
+});
+
+export function trackBotSentId(id) {
+  if (!id) return;
+  botSentMsgCache.set(id, true);
+}
+
+export function isBotSentId(id) {
+  if (!id) return false;
+  return botSentMsgCache.has(id);
+}

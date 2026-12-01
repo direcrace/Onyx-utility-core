@@ -382,6 +382,11 @@ async function connect() {
         await messageHandler({ message, conn });
 
         if (!wasCommand) {
+          try {
+            const { handleQuotedInteraction } = await import("../plugins/quoted.js");
+            const handled = await handleQuotedInteraction({ message, conn }).catch(() => false);
+            if (handled) return;
+          } catch {  }
           const { routeGameTurn } = await import("../utils/gameCore.js");
           const consumed = await routeGameTurn({ message, conn }).catch(() => false);
           if (!consumed) {

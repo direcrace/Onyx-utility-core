@@ -11,6 +11,10 @@ function openAuthDb(dbPath, opts = {}) {
   db.pragma("journal_mode = WAL");
   db.pragma("synchronous = NORMAL");
   db.pragma("busy_timeout = 5000");
+  db.pragma("temp_store = MEMORY");
+  db.pragma("cache_size = -2000");
+  db.pragma("mmap_size = 0");
+  db.pragma("wal_autocheckpoint = 200");
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS AuthState (
